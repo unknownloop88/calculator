@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<title>Color Chooser</title>
+	<style>
+		:root{--bg:#ffffff}
+		html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial}
+		body{display:flex;align-items:center;justify-content:center;background:var(--bg);transition:background .15s ease}
+		.card{background:rgba(255,255,255,.85);backdrop-filter:blur(6px);border-radius:12px;padding:20px;box-shadow:0 6px 24px rgba(0,0,0,.12);min-width:320px}
+		.row{display:flex;gap:8px;align-items:center}
+		.swatch{width:64px;height:64px;border-radius:8px;border:1px solid rgba(0,0,0,.08)}
+		input[type=color]{width:64px;height:40px;padding:0;border:0;background:transparent}
+		.code{font-family:monospace;background:#f4f4f4;padding:6px 8px;border-radius:6px}
+		button{padding:8px 10px;border-radius:6px;border:0;background:#222;color:#fff;cursor:pointer}
+		.info{display:flex;gap:8px;margin-top:12px;align-items:center}
+	</style>
+</head>
+<body>
+	<div class="card">
+		<div class="row">
+			<input id="color" type="color" value="#4caf50" aria-label="Choose color">
+			<div class="swatch" id="swatch" style="background:#4caf50"></div>
+			<div>
+				<div class="code" id="hex">#4caf50</div>
+				<div class="code" id="rgb">rgb(76,175,80)</div>
+			</div>
+		</div>
+		<div class="info">
+			<button id="copy">Copy Hex</button>
+			<button id="setBg">Set Background</button>
+			<button id="random">Random</button>
+		</div>
+	</div>
+
+	<script>
+		const colorEl = document.getElementById('color');
+		const swatch = document.getElementById('swatch');
+		const hexEl = document.getElementById('hex');
+		const rgbEl = document.getElementById('rgb');
+		const copyBtn = document.getElementById('copy');
+		const setBgBtn = document.getElementById('setBg');
+		const randomBtn = document.getElementById('random');
+
+		function hexToRgb(hex){
+			const h = hex.replace('#','');
+			const bigint = parseInt(h,16);
+			const r = (bigint >> 16) & 255;
+			const g = (bigint >> 8) & 255;
+			const b = bigint & 255;
+			return `rgb(${r}, ${g}, ${b})`;
+		}
+
+		function update(c){
+			swatch.style.background = c;
+			hexEl.textContent = c;
+			rgbEl.textContent = hexToRgb(c);
+		}
+
+		colorEl.addEventListener('input', e => update(e.target.value));
+
+		copyBtn.addEventListener('click', async ()=>{
+			try{await navigator.clipboard.writeText(hexEl.textContent);copyBtn.textContent='Copied';setTimeout(()=>copyBtn.textContent='Copy Hex',900)}catch{copyBtn.textContent='Failed';setTimeout(()=>copyBtn.textContent='Copy Hex',900)}
+		});
+
+		setBgBtn.addEventListener('click', ()=>{
+			document.documentElement.style.setProperty('--bg', hexEl.textContent);
+		});
+
+		randomBtn.addEventListener('click', ()=>{
+			const r=Math.floor(Math.random()*256),g=Math.floor(Math.random()*256),b=Math.floor(Math.random()*256);
+			const hex = '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
+			colorEl.value = hex; update(hex);
+		});
+
+		// initialize
+		update(colorEl.value);
+	</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
